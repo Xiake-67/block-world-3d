@@ -197,6 +197,7 @@ dt{font-weight:700;color:var(--lamp)}
     <button class="btn" id="openHelp">怎麼玩</button>
     <button class="btn" id="openHome" hidden>加到主畫面<small>全螢幕，像手機遊戲一樣玩</small></button>
   </nav>
+  <small>版本 12-20 第 3 版</small>
 </main>
 
 <div class="sheet" id="bag" hidden>
@@ -1893,7 +1894,7 @@ function show(screen) {
 }
 function grabMouse() {                                  // 鎖住滑鼠才能轉視角；瀏覽器不給鎖的話，改成按住拖曳
   if (document.pointerLockElement) return;
-  if (touch() || game.dragLook || !canvas.requestPointerLock) { if (!canvas.requestPointerLock) game.dragLook = true; return; }
+  if (touch() || game.dragLook) return; if (!canvas.requestPointerLock) { game.dragLook = true; return; }   // 手機用手指，不能當成滑鼠拖曳（iPhone 沒有鎖滑鼠的功能，以前這裡害手機挖不動）
   try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(lockFailed); } catch { lockFailed(); }
 }
 let lockTries = 0;
@@ -2271,7 +2272,7 @@ function updateHands(dt) {
     if (BLOCKS[s.id]) { use(); useTimer = 0.2; }        // 按住右鍵：每 0.2 秒放一個（搭路、墊高）
     else if (s.id === 253 && player.vy < -4 && target && target.block && target.face[1] === 1 && player.y - target.y < 4.5) { use(); useTimer = 0.5; }   // 落地水：往下掉、地面搆得到就自動倒水
   }
-  const pressed = mouse.left || !!(finger && finger.dig), held1 = (pressed || digTail > 0) && (!game.dragLook || mouse.moved < 6 && performance.now() - mouse.down > 180);
+  const pressed = mouse.left || !!(finger && finger.dig), held1 = (pressed || digTail > 0) && (touch() || !game.dragLook || mouse.moved < 6 && performance.now() - mouse.down > 180);
   if (pressed && target && target.mob && hitTimer <= 0 && touch()) hit(target);
   if (!held1 || !target || !target.block) { mining = null; return; }
   const t = target; if (!mining || mining.x !== t.x || mining.y !== t.y || mining.z !== t.z) mining = { x: t.x, y: t.y, z: t.z, time: 0, wait: mining && player.creative ? 0.1 : 0 };
